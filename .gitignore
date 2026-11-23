@@ -1,6 +1,17 @@
+# Environnement virtuel
 venv/
+
+# Fichiers temporaires Python
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
-model.joblib
-scaler.joblib
+*.py[cod]
+
+# Cache des tests
+.pytest_cache/
+
+# Modèles générés
+*.joblib
+
+# Fichiers sensibles
+.env
+.env.*
+!.env.example
