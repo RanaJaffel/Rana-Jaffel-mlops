@@ -15,3 +15,5 @@ __pycache__/
 .env
 .env.*
 !.env.example
+# Donnees volumineuses
+Churn_Modelling.csv
