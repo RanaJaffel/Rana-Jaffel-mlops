@@ -1,7 +1,7 @@
 """Prefect workflows for the customer churn machine learning project."""
 
 import argparse
-import subprocess
+import subprocess  # nosec B404
 import sys
 
 from prefect import flow, task
@@ -22,7 +22,7 @@ from model_pipeline import (
 @task(name="Installer les dependances")
 def install_dependencies():
     """Install project dependencies."""
-    subprocess.run(
+    subprocess.run(  # nosec B603
         [sys.executable, "-m", "pip", "install", "-r", "requirements.txt"],
         check=True,
     )
@@ -93,7 +93,7 @@ def evaluate_model_task(data, model):
 @task(name="Formatage du code")
 def format_code():
     """Format Python files using Black."""
-    subprocess.run(
+    subprocess.run(  # nosec B603
         [
             sys.executable,
             "-m",
@@ -114,7 +114,7 @@ def format_code():
 @task(name="Qualite du code")
 def check_quality():
     """Check code quality using Pylint."""
-    subprocess.run(
+    subprocess.run(  # nosec B603
         [
             sys.executable,
             "-m",
@@ -135,7 +135,7 @@ def check_quality():
 @task(name="Securite du code")
 def check_security():
     """Check code security using Bandit."""
-    result = subprocess.run(
+    result = subprocess.run(  # nosec B603
         [
             sys.executable,
             "-m",
@@ -159,8 +159,32 @@ def check_security():
 @task(name="Tests unitaires")
 def run_tests():
     """Run unit tests using Pytest."""
-    subprocess.run(
+    subprocess.run(  # nosec B603
         [sys.executable, "-m", "pytest", "-v"],
+        check=True,
+    )
+
+
+# =====================================
+# TASK 11 : RUN FASTAPI
+# =====================================
+
+
+@task(name="Lancer API FastAPI")
+def run_api():
+    """Start the FastAPI server using Uvicorn."""
+    subprocess.run(  # nosec B603
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--reload",
+            "--host",
+            "127.0.0.1",
+            "--port",
+            "8000",
+        ],
         check=True,
     )
 
@@ -188,7 +212,6 @@ def code_flow():
 def all_flow():
     """Run the complete machine learning workflow."""
     install_dependencies()
-
     code_flow()
 
     data = prepare_data_task()
@@ -226,15 +249,36 @@ def evaluate_flow():
 
 
 # =====================================
+# FLOW 5 : API
+# =====================================
+
+
+@flow(name="api")
+def api_flow():
+    """Start the FastAPI application."""
+    run_api()
+
+
+# =====================================
 # EXECUTION
 # =====================================
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Customer Churn Prefect Workflows")
+
+    parser = argparse.ArgumentParser(
+        description="Customer Churn Prefect Workflows"
+    )
 
     parser.add_argument(
         "--flow",
-        choices=["all", "code", "entrainement", "train", "evaluate"],
+        choices=[
+            "all",
+            "code",
+            "entrainement",
+            "train",
+            "evaluate",
+            "api",
+        ],
         required=True,
         help="Select the workflow to execute",
     )
@@ -243,9 +287,15 @@ if __name__ == "__main__":
 
     if args.flow == "all":
         all_flow()
+
     elif args.flow == "code":
         code_flow()
+
     elif args.flow in ["train", "entrainement"]:
         train_flow()
+
     elif args.flow == "evaluate":
         evaluate_flow()
+
+    elif args.flow == "api":
+        api_flow()

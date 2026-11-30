@@ -1,18 +1,31 @@
 # Environnement virtuel
 venv/
+.venv/
 
-# Fichiers temporaires Python
+# Python
 __pycache__/
 *.py[cod]
 
-# Cache des tests
+# Tests
 .pytest_cache/
 
-# Modèles générés
+# Modeles generes
 *.joblib
+*.pkl
 
-# Fichiers sensibles
+# Logs
+*.log
+
+# Configuration sensible
 .env
 .env.*
 !.env.example
 
+# Streamlit
+.streamlit/secrets.toml
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Fichiers temporaires
+.DS_Store

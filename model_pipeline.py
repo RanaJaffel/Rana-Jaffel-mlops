@@ -1,4 +1,3 @@
-
 """Machine Learning pipeline for customer churn prediction."""
 
 import pandas as pd
@@ -8,7 +7,6 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score
 from sklearn.preprocessing import StandardScaler
-
 
 # Configuration
 DATA_PATH = "Churn_Modelling.csv"
@@ -84,10 +82,7 @@ def train_model(x_train, y_train):
     if len(x_train) == 0:
         raise ValueError("Training data cannot be empty.")
 
-    model = RandomForestClassifier(
-        n_estimators=100,
-        random_state=1
-    )
+    model = RandomForestClassifier(n_estimators=100, random_state=1)
 
     model.fit(x_train, y_train)
 
@@ -142,9 +137,7 @@ def predict_model(model, customer_data, scaler_path=SCALER_PATH):
 
     # Apply the same gender encoding
     gender_mapping = {"Female": 0, "Male": 1}
-    customer_data["Gender"] = customer_data["Gender"].replace(
-        gender_mapping
-    )
+    customer_data["Gender"] = customer_data["Gender"].replace(gender_mapping)
 
     if customer_data.isna().any().any():
         raise ValueError("Customer data contains missing or invalid values.")
@@ -159,4 +152,3 @@ def predict_model(model, customer_data, scaler_path=SCALER_PATH):
     predictions = model.predict(customer_data_scaled)
 
     return predictions
-
